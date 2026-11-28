@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lesa hisobi</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--tx:#1c1c1e;--mut:#6b7280;--pr:#1d6fd8;--ok:#15803d;--bad:#b91c1c;--bd:#e5e7eb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111214;--card:#1c1d20;--tx:#f2f2f3;--mut:#9ca3af;--pr:#5aa2ff;--ok:#4ade80;--bad:#f87171;--bd:#2d2f34}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:640px;margin:0 auto;padding:12px}
+h1{font-size:20px;margin:6px 0 10px}
+nav{display:flex;gap:6px;margin-bottom:12px}
+nav button{flex:1;padding:10px 4px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font-size:14px}
+nav button.on{background:var(--pr);color:#fff;border-color:var(--pr)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:16px}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{width:100%;margin-top:12px;padding:12px;border:0;border-radius:10px;background:var(--pr);color:#fff;font-size:16px;font-weight:600}
+.sm{padding:6px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:13px}
+.item{border-top:1px solid var(--bd);padding:10px 0}
+.item:first-child{border-top:0}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.mut{color:var(--mut);font-size:13px}
+.sum{font-weight:700;white-space:nowrap}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--bd)}
+.big{font-size:22px;font-weight:700}
+.warn{background:#fef3c7;color:#92400e;padding:8px;border-radius:8px;font-size:13px;margin-bottom:10px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>🏗 Lesa ijarasi hisobi</h1>
+<div id="login" class="card hide"><b>Kirish</b><label>Email</label><input id="lEm" type="email" autocomplete="username"><label>Parol</label><input id="lPw" type="password" autocomplete="current-password"><div id="lErr" class="bad" style="margin-top:8px"></div><button class="btn" onclick="doLogin()">Kirish</button></div>
+<div id="app" class="hide"><div style="text-align:right;margin-bottom:8px"><button class="sm" onclick="auth.signOut()">Chiqish</button></div><nav id="nav"></nav>
+
+<section id="p-rent">
+ <div class="card">
+  <b>Yangi ijara</b>
+  <label>Mijoz ismi</label><input id="rName" placeholder="Masalan: Mirkomil Umaraliyev">
+  <div class="r2">
+   <div><label>Nima olindi</label><select id="rType"><option value="lesa">Komplekt lesa</option><option value="badiya">Badiya</option></select></div>
+   <div><label>Soni</label><input id="rQty" type="number" min="1" value="1" inputmode="numeric"></div>
+  </div>
+  <div class="r2">
+   <div><label>Olgan sana</label><input id="rFrom" type="date"></div>
+   <div><label>Qaytargan sana</label><input id="rTo" type="date"></div>
+  </div>
+  <div class="mut" style="margin-top:6px">Qaytargan sana bo’sh bo’lsa, hali qaytarilmagan hisoblanadi.</div>
+  <div id="rPrev" class="big" style="margin-top:8px"></div>
+  <button class="btn" onclick="addRent()">Saqlash</button>
+ </div>
+ <div class="card"><b>Ijaralar ro’yxati</b><div id="rList"></div></div>
+</section>
+
+<section id="p-exp" class="hide">
+ <div class="card">
+  <b>Chiqim (sarflangan pul)</b>
+  <div class="r2">
+   <div><label>Sana</label><input id="eDate" type="date"></div>
+   <div><label>Summa (so’m)</label><input id="eSum" type="number" min="0" inputmode="numeric"></div>
+  </div>
+  <label>Nima uchun sarflandi? (majburiy)</label>
+  <textarea id="eNote" rows="3" placeholder="Masalan: Kashak ta’mirlash uchun payvand"></textarea>
+  <button class="btn" onclick="addExp()">Saqlash</button>
+ </div>
+ <div class="card"><b>Chiqimlar ro’yxati</b><div id="eList"></div></div>
+</section>
+
+<section id="p-rep" class="hide">
+ <div id="cmp"></div>
+ <div class="card">
+  <label>Boshqa oyni ko’rish</label><input id="mon" type="month">
+  <div style="margin-top:12px">
+   <div class="row"><span>Kirim (qaytarilgan ijaralar)</span><span class="sum ok" id="kIn"></span></div>
+   <div class="row"><span>Chiqim</span><span class="sum bad" id="kOut"></span></div>
+   <div class="row" style="border-top:1px solid var(--bd);margin-top:6px;padding-top:6px"><b>Sof foyda</b><span class="sum big" id="kNet"></span></div>
+   <div class="mut" id="kPend" style="margin-top:8px"></div>
+  </div>
+ </div>
+ <div class="card"><b>Kirimlar</b><div id="repIn"></div></div>
+ <div class="card"><b>Chiqimlar va sabablari</b><div id="repOut"></div></div>
+</section>
+
+<section id="p-set" class="hide">
+ <div class="card">
+  <b>Narxlar</b>
+  <div id="zeroWarn" class="warn hide">Badiya narxi kiritilmagan. Pastga narxini yozing, aks holda badiya hisobi 0 chiqadi.</div>
+  <label>Lesa: 1 komplekt, 1 kunlik narx (so’m)</label><input id="sLesa" type="number" min="0" inputmode="numeric">
+  <label>Badiya (1.5 × 2.5): 1 dona, 1 kunlik narx (so’m)</label><input id="sBad" type="number" min="0" inputmode="numeric">
+  <label style="display:flex;gap:8px;align-items:center;color:var(--tx);margin-top:12px"><input type="checkbox" id="sIncl" style="width:auto"> Olgan kun ham hisoblansin</label>
+  <div class="mut">Yoqilgan bo’lsa: 18-dan 28-gacha = 11 kun. O’chirilgan bo’lsa: 10 kun.</div>
+  <button class="btn" onclick="saveSet()">Saqlash</button>
+ </div>
+ <div class="card">
+  <b>1 komplekt lesa tarkibi</b>
+  <div class="mut">2 juft kashak, 2 juft yon narvon, 1 dona paddon</div>
+ </div>
+ <div class="card">
+  <b>Zaxira nusxa</b>
+  <div class="mut">Ma’lumotlar bulutda (Firebase) saqlanadi. Baribir vaqti-vaqti bilan nusxa oling.</div>
+  <button class="btn" onclick="showBackup()">Nusxani ko’rsatish</button>
+  <textarea id="bk" rows="4" class="hide" style="margin-top:8px"></textarea>
+  <button class="btn hide" id="bkLoad" onclick="loadBackup()" style="background:var(--ok)">Shu matndan tiklash</button>
+ </div>
+</section>
+</div></main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+let S={rents:[],exps:[],set:{lesa:4000,badiya:10000,incl:true}};
+let ref=null,unsub=null;
+function save(){if(!ref){alert("Avval tizimga kiring");return}ref.set(JSON.parse(JSON.stringify(S))).catch(e=>alert("Saqlanmadi: "+e.message))}
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString("ru-RU")+" so’m";
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const iso=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,10)};
+const today=()=>iso(new Date());
+const dm=s=>s?s.split("-").reverse().join("."):"";
+const pd=s=>{const[a,b,c]=s.split("-").map(Number);return Date.UTC(a,b-1,c)};
+const NAME={lesa:"komplekt lesa",badiya:"badiya"};
+
+function days(r){const to=r.to||today();let d=Math.round((pd(to)-pd(r.from))/864e5)+(S.set.incl?1:0);return Math.max(d,1)}
+function amount(r){return days(r)*r.qty*r.price}
+
+const tabs=[["rent","Ijara"],["exp","Chiqim"],["rep","Hisobot"],["set","Sozlama"]];
+function show(t){
+ tabs.forEach(([k])=>$("p-"+k).classList.toggle("hide",k!==t));
+ $("nav").innerHTML=tabs.map(([k,n])=>`<button class="${k===t?"on":""}" onclick="show('${k}')">${n}</button>`).join("");
+ if(t==="rep")renderRep();if(t==="set")renderSet();
+}
+
+function prev(){
+ const f=$("rFrom").value;if(!f){$("rPrev").textContent="";return}
+ const p=S.set[$("rType").value];
+ const r={from:f,to:$("rTo").value,qty:Math.max(+$("rQty").value||1,1),price:p};
+ $("rPrev").textContent=days(r)+" kun · "+fmt(amount(r));
+}
+["rFrom","rTo","rQty","rType"].forEach(i=>{$(i).addEventListener("input",prev)});
+
+function addRent(){
+ const name=$("rName").value.trim(),f=$("rFrom").value,t=$("rTo").value,q=+$("rQty").value;
+ if(!name)return alert("Mijoz ismini yozing");
+ if(!f)return alert("Olgan sanani tanlang");
+ if(!(q>=1))return alert("Sonini kiriting");
+ if(t&&t<f)return alert("Qaytargan sana olgan sanadan oldin bo’lishi mumkin emas");
+ const type=$("rType").value;
+ S.rents.push({id:Date.now(),name,type,qty:q,from:f,to:t,price:S.set[type]});
+ save();$("rName").value="";$("rTo").value="";$("rQty").value=1;prev();renderRent();
+}
+function giveBack(id){
+ const r=S.rents.find(x=>x.id===id);
+ const v=prompt("Qaytargan sana (yyyy-oo-kk):",today());
+ if(!v)return;
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||v<r.from)return alert("Sana noto’g’ri");
+ r.to=v;save();renderRent();
+}
+function delRent(id){if(confirm("O’chirilsinmi?")){S.rents=S.rents.filter(x=>x.id!==id);save();renderRent()}}
+function renderRent(){
+ const l=[...S.rents].sort((a,b)=>b.from.localeCompare(a.from));
+ $("rList").innerHTML=l.map(r=>`<div class="item"><div class="row"><div><b>${esc(r.name)}</b><div class="mut">${r.qty} ${NAME[r.type]} · ${dm(r.from)} → ${r.to?dm(r.to):"hali qaytmagan"}</div><div class="mut">${days(r)} kun × ${r.qty} × ${fmt(r.price)}</div></div><div style="text-align:right"><div class="sum">${fmt(amount(r))}</div>${r.to?`<span class="tag">qaytgan</span>`:`<span class="tag" style="background:#fde68a;color:#92400e">ijarada</span>`}</div></div><div style="margin-top:6px;display:flex;gap:6px">${r.to?"":`<button class="sm" onclick="giveBack(${r.id})">Qaytardi</button>`}<button class="sm" onclick="delRent(${r.id})">O’chirish</button></div></div>`).join("")||`<div class="mut">Hali yozuv yo’q</div>`;
+}
+
+function addExp(){
+ const d=$("eDate").value,s=+$("eSum").value,n=$("eNote").value.trim();
+ if(!d)return alert("Sanani tanlang");
+ if(!(s>0))return alert("Summani kiriting");
+ if(n.length<3)return alert("Pul nima uchun sarflanganini yozish majburiy");
+ S.exps.push({id:Date.now(),date:d,sum:s,note:n});
+ save();$("eSum").value="";$("eNote").value="";renderExp();
+}
+function delExp(id){if(confirm("O’chirilsinmi?")){S.exps=S.exps.filter(x=>x.id!==id);save();renderExp()}}
+function renderExp(){
+ const l=[...S.exps].sort((a,b)=>b.date.localeCompare(a.date));
+ $("eList").innerHTML=l.map(e=>`<div class="item"><div class="row"><div><div class="mut">${dm(e.date)}</div><div>${esc(e.note)}</div></div><div class="sum bad">${fmt(e.sum)}</div></div><button class="sm" style="margin-top:6px" onclick="delExp(${e.id})">O’chirish</button></div>`).join("")||`<div class="mut">Hali yozuv yo’q</div>`;
+}
+
+const MN=["Yanvar","Fevral","Mart","Aprel","May","Iyun","Iyul","Avgust","Sentabr","Oktabr","Noyabr","Dekabr"];
+const mlabel=m=>{const[y,k]=m.split("-");return MN[k-1]+" "+y};
+function mStats(m){
+ const i=S.rents.filter(r=>r.to&&r.to.startsWith(m)).reduce((a,r)=>a+amount(r),0);
+ const o=S.exps.filter(e=>e.date.startsWith(m)).reduce((a,e)=>a+e.sum,0);
+ return{i,o,n:i-o};
+}
+function renderCmp(){
+ const cur=today().slice(0,7);
+ const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);
+ const prv=iso(d).slice(0,7);
+ const row=(l,v,c)=>`<div class="row"><span>${l}</span><span class="sum ${c||""}">${v}</span></div>`;
+ const box=(m,extra)=>{const s=mStats(m);return `<div class="card"><b>${mlabel(m)}</b>`+row("Kirim",fmt(s.i),"ok")+row("Chiqim",fmt(s.o),"bad")+row("Sof foyda",fmt(s.n),s.n>=0?"ok":"bad")+(extra||"")+`</div>`};
+ const [y,k]=cur.split("-").map(Number);
+ const last=new Date(Date.UTC(y,k,0)).getUTCDate();
+ const end=cur+"-"+String(last).padStart(2,"0");
+ const left=last-new Date().getDate();
+ const open=S.rents.filter(r=>!r.to&&r.from<=end);
+ const now=open.reduce((a,r)=>a+amount(r),0);
+ const proj=open.reduce((a,r)=>a+amount(Object.assign({},r,{to:end})),0);
+ const s=mStats(cur);
+ let ex="";
+ if(open.length){
+  ex=`<div style="border-top:1px solid var(--bd);margin-top:8px;padding-top:8px">`+
+   row("Hozir ijarada ("+open.length+" ta)",fmt(now))+
+   row("Oy oxirigacha ("+dm(end)+") qaytsa, shu ijaralardan",fmt(proj),"ok")+
+   row("Taxminiy oy kirimi",fmt(s.i+proj),"ok")+
+   `<div class="mut">Oy tugashiga ${left} kun qoldi. Bu faqat taxmin, haqiqiy kirim ijara qaytgach yoziladi.</div></div>`;
+ }else ex=`<div class="mut" style="margin-top:6px">Oy tugashiga ${left} kun qoldi.</div>`;
+ $("cmp").innerHTML=box(prv)+box(cur,ex);
+}
+function renderRep(){
+ renderCmp();
+ const m=$("mon").value;if(!m)return;
+ const ins=S.rents.filter(r=>r.to&&r.to.startsWith(m));
+ const outs=S.exps.filter(e=>e.date.startsWith(m));
+ const tin=ins.reduce((a,r)=>a+amount(r),0),tout=outs.reduce((a,e)=>a+e.sum,0);
+ $("kIn").textContent=fmt(tin);$("kOut").textContent=fmt(tout);
+ const net=tin-tout;$("kNet").textContent=fmt(net);$("kNet").className="sum big "+(net>=0?"ok":"bad");
+ const open=S.rents.filter(r=>!r.to);
+ $("kPend").textContent=open.length?`Hali qaytmagan ${open.length} ta ijara bor (bugungi hisob: ${fmt(open.reduce((a,r)=>a+amount(r),0))}). Ular qaytgach kirimga qo’shiladi.`:"";
+ $("repIn").innerHTML=ins.map(r=>`<div class="item"><div class="row"><div><b>${esc(r.name)}</b><div class="mut">${r.qty} ${NAME[r.type]} · ${dm(r.from)} → ${dm(r.to)} (${days(r)} kun)</div></div><div class="sum ok">${fmt(amount(r))}</div></div></div>`).join("")||`<div class="mut">Bu oyda kirim yo’q</div>`;
+ $("repOut").innerHTML=outs.map(e=>`<div class="item"><div class="row"><div><div class="mut">${dm(e.date)}</div>${esc(e.note)}</div><div class="sum bad">${fmt(e.sum)}</div></div></div>`).join("")||`<div class="mut">Bu oyda chiqim yo’q</div>`;
+}
+$("mon").addEventListener("input",renderRep);
+
+function renderSet(){$("sLesa").value=S.set.lesa;$("sBad").value=S.set.badiya;$("sIncl").checked=!!S.set.incl;$("zeroWarn").classList.toggle("hide",S.set.badiya>0)}
+function saveSet(){
+ S.set={lesa:+$("sLesa").value||0,badiya:+$("sBad").value||0,incl:$("sIncl").checked};
+ save();renderSet();renderRent();alert("Saqlandi. Eski ijaralar o’z narxida qoladi, yangilari yangi narxda hisoblanadi.");
+}
+function showBackup(){$("bk").classList.remove("hide");$("bkLoad").classList.remove("hide");$("bk").value=JSON.stringify(S);$("bk").select()}
+function loadBackup(){
+ try{const x=JSON.parse($("bk").value);if(!x.rents||!x.exps||!x.set)throw 0;if(!confirm("Hozirgi ma’lumotlar almashtiriladi. Davom etasizmi?"))return;S=x;save();renderRent();renderExp();renderSet();alert("Tiklandi")}catch(e){alert("Matn noto’g’ri")}
+}
+
+$("rFrom").value=today();$("eDate").value=today();$("mon").value=today().slice(0,7);
+prev();show("rent");
+firebase.initializeApp({apiKey:"AIzaSyCgJKTvRaX6aTB0uVyH2CKlILTsID-qBb0",authDomain:"lesa-hisobot.firebaseapp.com",projectId:"lesa-hisobot",storageBucket:"lesa-hisobot.firebasestorage.app",messagingSenderId:"223167832836",appId:"1:223167832836:web:86e3cbdf86665af454e651"});
+const auth=firebase.auth(),db=firebase.firestore();
+function doLogin(){$("lErr").textContent="";auth.signInWithEmailAndPassword($("lEm").value.trim(),$("lPw").value).catch(()=>{$("lErr").textContent="Email yoki parol noto’g’ri"})}
+auth.onAuthStateChanged(u=>{
+ if(unsub){unsub();unsub=null}
+ $("app").classList.toggle("hide",!u);$("login").classList.toggle("hide",!!u);
+ if(!u){ref=null;return}
+ ref=db.doc("app/data");
+ unsub=ref.onSnapshot(sn=>{
+  if(sn.exists){const d=sn.data();S={rents:d.rents||[],exps:d.exps||[],set:Object.assign({lesa:4000,badiya:10000,incl:true},d.set)}}
+  renderRent();renderExp();prev();
+  if(!$("p-rep").classList.contains("hide"))renderRep();
+  if($("p-set").classList.contains("hide"))renderSet();
+ },e=>alert("Bazaga ulanib bo’lmadi: "+e.message));
+});
+</script>
+</body>
+</html>
